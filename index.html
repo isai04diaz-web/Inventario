@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inventario">
 <title>Inventario de Repuestos</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -596,6 +599,7 @@
     cursor:pointer;touch-action:manipulation;
   }
   .calc-switch:active{background:#16300c;}
+  .calc-snd{border:0;background:transparent;font-size:22px;line-height:1;padding:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
   .calc-body{padding:14px;}
   .calc-display{
     display:flex;flex-direction:column;justify-content:flex-end;height:100px;padding:2px 4px 8px;
@@ -620,12 +624,12 @@
   }
   .calc-expr::-webkit-scrollbar{display:none;}
   .calc-result{
-    font-size:20px;color:#8a8a8a;text-align:right;min-height:26px;line-height:26px;
+    font-size:36px;color:#4DA3FF;font-weight:600;text-align:right;min-height:44px;line-height:44px;
     overflow-x:auto;white-space:nowrap;scrollbar-width:none;
   }
   .calc-result::-webkit-scrollbar{display:none;}
   .calc-display.done .calc-expr{font-size:18px;color:#8a8a8a;min-height:42px;line-height:42px;}
-  .calc-display.done .calc-result{font-size:38px;color:#fff;font-weight:600;line-height:44px;min-height:44px;}
+  .calc-display.done .calc-result{font-size:52px;color:#4DA3FF;font-weight:700;line-height:60px;min-height:60px;}
   .calc-display.error .calc-result{color:#F0705F;font-size:15px;}
   .calc-toolrow{
     display:flex;justify-content:space-between;gap:10px;padding:8px 0;
@@ -637,6 +641,8 @@
     cursor:pointer;touch-action:manipulation;
   }
   .calc-tool:active{background:#222;}
+  .calc-toolrow .calc-tool{min-height:50px;}
+  #calc-back{min-width:92px;font-size:26px;padding:6px 26px;line-height:1;}
   .calc-keys{
     display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 auto;
     width:min(100%,max(240px,calc((100vh - 360px) * .8)));
@@ -751,6 +757,7 @@
     <div class="detail-head calc-head">
       <div class="detail-title" id="calc-title">Calculadora</div>
       <div class="calc-head-actions">
+        <button type="button" class="calc-snd" id="calc-snd" aria-label="Sonido de teclas">🔊</button>
         <button type="button" class="calc-switch" id="calc-switch">⇄ Impuesto</button>
         <button class="detail-close" id="calculadora-close" aria-label="Cerrar">×</button>
       </div>
@@ -786,7 +793,7 @@
           <button type="button" class="calc-key" data-k="2">2</button>
           <button type="button" class="calc-key" data-k="3">3</button>
           <button type="button" class="calc-key op" data-k="+">+</button>
-          <button type="button" class="calc-key" data-k="±">+/−</button>
+          <button type="button" class="calc-key" data-k="00">00</button>
           <button type="button" class="calc-key" data-k="0">0</button>
           <button type="button" class="calc-key" data-k=".">.</button>
           <button type="button" class="calc-key eq" data-k="=">=</button>
@@ -810,7 +817,6 @@
               <div class="imp-out vacio" id="imp-out-2">0.00</div>
             </div>
           </div>
-          <button type="button" class="calc-tool imp-clear" id="imp-clear">Limpiar</button>
         </div>
         <div class="imp-keys" id="imp-keys">
           <button type="button" class="calc-key" data-ik="7">7</button>
@@ -820,7 +826,7 @@
           <button type="button" class="calc-key" data-ik="4">4</button>
           <button type="button" class="calc-key" data-ik="5">5</button>
           <button type="button" class="calc-key" data-ik="6">6</button>
-          <span></span>
+          <button type="button" class="calc-key clr" data-ik="C" aria-label="Limpiar todo">C</button>
           <button type="button" class="calc-key" data-ik="1">1</button>
           <button type="button" class="calc-key" data-ik="2">2</button>
           <button type="button" class="calc-key" data-ik="3">3</button>
@@ -2328,11 +2334,10 @@ function calcRender(){
     exprEl.textContent = calcLastExpr + ' =';
     resEl.textContent = calcGrupo(calcExpr);
     exprEl.style.fontSize = '';
-    calcAjustarFuente(resEl, resEl.textContent.length, 38);
+    calcAjustarFuente(resEl, resEl.textContent.length, 52);
   } else {
     exprEl.textContent = calcExpr || '0';
     calcAjustarFuente(exprEl, exprEl.textContent.length, 34);
-    resEl.style.fontSize = '';
     let prev = '';
     const limpio = calcLimpiarParaEval(calcExpr);
     if(limpio){
@@ -2343,6 +2348,7 @@ function calcRender(){
       }
     }
     resEl.textContent = prev;
+    calcAjustarFuente(resEl, prev.length, 36);
   }
   exprEl.scrollLeft = exprEl.scrollWidth;
   const h = document.getElementById('calc-history');
@@ -2363,7 +2369,7 @@ function calcPress(k){
   const esDigito = /^[0-9]$/.test(k);
   calcError = '';
   if(calcDone && k !== '='){
-    if(esDigito || k === '.') calcExpr = '';
+    if(esDigito || k === '.' || k === '00') calcExpr = '';
     calcDone = false;
   } else if(calcDone && k === '='){
     calcRender(); return;
@@ -2393,11 +2399,11 @@ function calcPress(k){
     if(calcExpr === '' || /[+−×÷(]/.test(last)) calcExpr += '(';
     else if(open > 0 && /[0-9)%]/.test(last)) calcExpr += ')';
     else calcExpr += '×(';
-  } else if(k === '±'){
-    let m;
-    if((m = calcExpr.match(/^−([0-9.]+)$/))) calcExpr = m[1];
-    else if((m = calcExpr.match(/\(−([0-9.]+)$/))) calcExpr = calcExpr.slice(0, m.index) + m[1];
-    else if((m = calcExpr.match(/[0-9.]+$/))) calcExpr = calcExpr.slice(0, m.index) + '(−' + m[0];
+  } else if(k === '00'){
+    if(last === ')' || last === '%') calcExpr += '×';
+    const seg = calcExpr.match(/[0-9.]*$/)[0];
+    if(seg === '') calcExpr += '0';
+    else if(seg !== '0') calcExpr += '00';
   } else if(k === 'back'){
     calcExpr = calcExpr.slice(0, -1);
   } else if(k === '='){
@@ -2479,6 +2485,7 @@ document.addEventListener('keydown', e => {
     if(/^[0-9]$/.test(k)) ik = k;
     else if(k === '.' || k === ',') ik = '.';
     else if(k === 'Backspace') ik = 'back';
+    else if(k === 'Delete') ik = 'C';
     else if(k === 'Tab'){ e.preventDefault(); impSetActivo(impActivo === 1 ? 2 : 1); return; }
     if(ik){ e.preventDefault(); impPress(ik); }
     return;
@@ -2537,6 +2544,13 @@ function impSetActivo(n){
 function impPress(k){
   const inp = document.getElementById('imp-in-' + impActivo);
   let v = inp.value;
+  if(k === 'C'){
+    document.getElementById('imp-in-1').value = '';
+    document.getElementById('imp-in-2').value = '';
+    impSetActivo(1);
+    impCalcular();
+    return;
+  }
   if(k === 'back') v = v.slice(0, -1);
   else if(k === '.'){
     if(v.includes('.')) return;
@@ -2559,12 +2573,62 @@ document.getElementById('imp-keys').addEventListener('click', e => {
   const b = e.target.closest('.calc-key');
   if(b) impPress(b.dataset.ik);
 });
-document.getElementById('imp-clear').addEventListener('click', () => {
-  impSetActivo(1);
-  document.getElementById('imp-in-1').value = '';
-  document.getElementById('imp-in-2').value = '';
-  impCalcular();
+
+// ===== Sonido de teclas (sintetizado con Web Audio; respeta el interruptor de silencio de iOS) =====
+let sndOn = true, sndCtx = null, sndNoise = null, sndLast = 0;
+try{ sndOn = localStorage.getItem('calc-sonido') !== '0'; }catch(e){}
+function sndInit(){
+  if(sndCtx){ if(sndCtx.state === 'suspended') sndCtx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  sndCtx = new AC();
+  const n = Math.floor(sndCtx.sampleRate * 0.03);
+  sndNoise = sndCtx.createBuffer(1, n, sndCtx.sampleRate);
+  const d = sndNoise.getChannelData(0);
+  for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  if(sndCtx.state === 'suspended') sndCtx.resume();
+}
+function sndClick(tipo){
+  if(!sndOn || !sndCtx || sndCtx.state !== 'running') return;
+  sndLast = Date.now();
+  const t = sndCtx.currentTime;
+  const grave = tipo === 'back' || tipo === 'clr';
+  const src = sndCtx.createBufferSource(); src.buffer = sndNoise;
+  const hp = sndCtx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = grave ? 1100 : 2200; hp.Q.value = .8;
+  const g = sndCtx.createGain(); g.gain.value = .55;
+  src.connect(hp); hp.connect(g); g.connect(sndCtx.destination); src.start(t);
+  const o = sndCtx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(grave ? 520 : 900, t);
+  o.frequency.exponentialRampToValueAtTime(grave ? 260 : 480, t + .04);
+  const g2 = sndCtx.createGain();
+  g2.gain.setValueAtTime(.22, t); g2.gain.exponentialRampToValueAtTime(.001, t + .05);
+  o.connect(g2); g2.connect(sndCtx.destination); o.start(t); o.stop(t + .06);
+}
+function sndTipo(el){
+  if(el.closest('#calc-back') || el.dataset.ik === 'back') return 'back';
+  if(el.dataset.k === 'C' || el.dataset.ik === 'C') return 'clr';
+  return 'key';
+}
+const SND_SEL = '#calculadora-modal .calc-key, #calculadora-modal .calc-tool, #calculadora-modal .calc-switch';
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest(SND_SEL);
+  if(b) sndClick(sndTipo(b));
 });
+// iOS solo permite activar el audio dentro de un toque completo (touchend/click)
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, e => {
+  if(!e.target.closest('#calculadora-modal')) return;
+  sndInit();
+  const b = e.target.closest(SND_SEL);
+  if(b && Date.now() - sndLast > 200) sndClick(sndTipo(b));
+}, {passive: true}));
+function sndRender(){ document.getElementById('calc-snd').textContent = sndOn ? '🔊' : '🔇'; }
+document.getElementById('calc-snd').addEventListener('click', () => {
+  sndOn = !sndOn;
+  try{ localStorage.setItem('calc-sonido', sndOn ? '1' : '0'); }catch(e){}
+  sndRender();
+  sndClick('key');
+});
+sndRender();
 
 // ===== Pantalla de inicio =====
 function irInicio(){ document.body.classList.add('en-inicio'); window.scrollTo(0, 0); }
